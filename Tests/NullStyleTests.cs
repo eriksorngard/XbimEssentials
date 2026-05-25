@@ -2,11 +2,15 @@
 using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Xbim.Ifc2x3;
-using Xbim.Ifc2x3.PresentationAppearanceResource;
 using Xbim.Ifc2x3.PresentationOrganizationResource;
 using Xbim.IO.Memory;
 using System.Linq;
 using Xbim.Common;
+using Xbim.Ifc;
+using Xbim.Ifc4.Interfaces;
+
+using IfcNullStyle = Xbim.Ifc2x3.PresentationAppearanceResource.IfcNullStyle;
+using IfcNullStyleEnum = Xbim.Ifc2x3.PresentationAppearanceResource.IfcNullStyleEnum;
 
 namespace Xbim.Essentials.Tests
 {
@@ -36,6 +40,29 @@ namespace Xbim.Essentials.Tests
             Assert.IsTrue(nStyle is IfcNullStyle);
             Assert.IsTrue(((IfcNullStyle)nStyle).Value is IfcNullStyleEnum);
             Assert.IsTrue((IfcNullStyleEnum)(((IfcNullStyle)nStyle).Value) == IfcNullStyleEnum.NULL);
+        }
+
+        [TestMethod]
+        [DataRow("C_OMS_FM_GEN_DRE_1100_Sporv prosjektert anlegg.ifc")]
+        public void PresentationStyleAssignment_FromModel_StyleShouldNotBeNull(string fileName)
+        {
+            var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), fileName);
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 4, FileOptions.Asynchronous | FileOptions.SequentialScan);
+            using var model = IfcStore.Open(stream, IO.StorageType.Ifc, IO.XbimModelType.MemoryModel);
+
+            var assignment = model.Instances.OfType<IIfcPresentationStyleAssignment>().FirstOrDefault(e => e.EntityLabel == 38876);
+
+            foreach (var style in assignment.Styles)
+            {
+                Assert.IsNotInstanceOfType<Xbim.Ifc4.PresentationAppearanceResource.IfcNullStyle>(style);
+            }
+
+            assignment = model.Instances.OfType<IIfcPresentationStyleAssignment>().FirstOrDefault(e => e.EntityLabel == 42822);
+
+            foreach (var style in assignment.Styles)
+            {
+                Assert.IsNotInstanceOfType<Xbim.Ifc4.PresentationAppearanceResource.IfcNullStyle>(style);
+            }
         }
     }
 }
