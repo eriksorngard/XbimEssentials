@@ -54,14 +54,14 @@ namespace Xbim.Essentials.Tests
 
             foreach (var style in assignment.Styles)
             {
-                Assert.IsNotInstanceOfType<Xbim.Ifc4.PresentationAppearanceResource.IfcNullStyle>(style);
+                Assert.IsNotInstanceOfType<IfcNullStyle>(style);
             }
 
             assignment = model.Instances.OfType<IIfcPresentationStyleAssignment>().FirstOrDefault(e => e.EntityLabel == 42822);
 
             foreach (var style in assignment.Styles)
             {
-                Assert.IsNotInstanceOfType<Xbim.Ifc4.PresentationAppearanceResource.IfcNullStyle>(style);
+                Assert.IsNotInstanceOfType<IfcNullStyle>(style);
             }
         }
     }
